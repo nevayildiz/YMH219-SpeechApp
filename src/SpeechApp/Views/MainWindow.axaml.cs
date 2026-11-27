@@ -1,7 +1,9 @@
+using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using SpeechApp.Models;
 using SpeechApp.Services;
@@ -20,6 +22,7 @@ public partial class MainWindow : Window
     private readonly WhisperModelManager _models = new();
     private readonly WhisperSpeechToText _stt = new();
     private readonly DispatcherTimer _ttsTimer;
+    private readonly ObservableCollection<TranscriptEntry> _history = new();
 
     private CancellationTokenSource? _downloadCts;
     private bool _transcribing;
@@ -33,6 +36,7 @@ public partial class MainWindow : Window
         ModelBox.SelectedIndex = 1; // Base
         LanguageBox.ItemsSource = LanguageOption.All;
         LanguageBox.SelectedIndex = 0; // Türkçe
+        HistoryList.ItemsSource = _history;
 
         ModelBox.SelectionChanged += (_, _) => UpdateModelStatus();
         RateSlider.PropertyChanged += (_, e) =>
@@ -194,7 +198,11 @@ public partial class MainWindow : Window
             if (string.IsNullOrWhiteSpace(text))
                 ShowError("Konuşma algılanamadı. Mikrofona biraz daha yakın ve net konuşarak tekrar deneyin.");
             else
+            {
                 AppendTranscript(text);
+                _history.Add(new TranscriptEntry(DateTime.Now, text, audio.Duration));
+                HistoryList.ScrollIntoView(_history.Count - 1);
+            }
         }
         catch (SpeechException ex)
         {
@@ -217,13 +225,79 @@ public partial class MainWindow : Window
         SttOutput.Text = string.IsNullOrWhiteSpace(current) ? text : current.TrimEnd() + Environment.NewLine + text;
     }
 
-    private void OnClearSttClick(object? sender, RoutedEventArgs e) => SttOutput.Text = string.Empty;
+    private void OnClearSttClick(object? sender, RoutedEventArgs e)
+    {
+        SttOutput.Text = string.Empty;
+        _history.Clear();
+    }
+
+    /// <summary>Tanınan metni sol paneldeki okuma alanına aktarıp sesli okur.</summary>
+    private void OnSendToTtsClick(object? sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(SttOutput.Text))
+        {
+            ShowError("Okutulacak tanınmış bir metin yok.");
+            return;
+        }
+        TtsInput.Text = SttOutput.Text;
+        OnSpeakClick(sender, e);
+    }
 
     private void OnLevel(double level)
     {
         if (!IsRecording) return;
         LevelBar.Value = Math.Min(1, level * 3); // Konuşma seviyeleri düşük olduğu için ölçek büyütülür.
         LevelText.Text = $"Dinleniyor... {(DateTime.Now - _recordStartedAt).TotalSeconds:0} sn";
+    }
+
+    // =====================================================================
+    // .txt olarak kaydetme
+    // =====================================================================
+
+    private async void OnSaveTtsClick(object? sender, RoutedEventArgs e) =>
+        await SaveTextAsync(TtsInput.Text, "metin_okuma");
+
+    private async void OnSaveSttClick(object? sender, RoutedEventArgs e)
+    {
+        // Metnin altına zaman damgalı tanıma geçmişi de eklenir.
+        var content = SttOutput.Text ?? string.Empty;
+        if (_history.Count > 0)
+            content += Environment.NewLine + Environment.NewLine + "--- Tanıma geçmişi ---" +
+                       Environment.NewLine + string.Join(Environment.NewLine, _history);
+        await SaveTextAsync(content, "metin_tanima");
+    }
+
+    private async Task SaveTextAsync(string? content, string prefix)
+    {
+        HideError();
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            ShowError("Kaydedilecek metin yok.");
+            return;
+        }
+
+        try
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Metni kaydet",
+                SuggestedFileName = $"{prefix}_{DateTime.Now:yyyyMMdd_HHmmss}.txt",
+                DefaultExtension = "txt",
+                FileTypeChoices = new[]
+                {
+                    new FilePickerFileType("Metin dosyası") { Patterns = new[] { "*.txt" } }
+                }
+            });
+            if (file is null) return; // Kullanıcı vazgeçti.
+
+            await using var stream = await file.OpenWriteAsync();
+            await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(true));
+            await writer.WriteAsync(content);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Dosya kaydedilemedi: {ex.Message}");
+        }
     }
 
     // =====================================================================
