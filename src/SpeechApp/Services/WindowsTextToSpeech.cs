@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Speech.Synthesis;
 using SpeechApp.Models;
+using VoiceInfo = SpeechApp.Models.VoiceInfo; // System.Speech.Synthesis.VoiceInfo ile çakışmasın
 
 namespace SpeechApp.Services;
 
