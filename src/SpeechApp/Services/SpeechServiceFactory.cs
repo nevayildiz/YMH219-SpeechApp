@@ -12,4 +12,14 @@ public static class SpeechServiceFactory
 
         throw new SpeechException("Metin okuma bu işletim sisteminde desteklenmiyor (yalnızca macOS ve Windows).");
     }
+
+    public static IAudioRecorder CreateRecorder()
+    {
+        if (OperatingSystem.IsMacOS())
+            return new MacAudioRecorder();
+        if (OperatingSystem.IsWindows())
+            return new WindowsAudioRecorder();
+
+        throw new SpeechException("Mikrofon kaydı bu işletim sisteminde desteklenmiyor (yalnızca macOS ve Windows).");
+    }
 }
