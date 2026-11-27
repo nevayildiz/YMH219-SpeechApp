@@ -18,6 +18,9 @@
     <PackageReference Include="System.Speech" Version="8.0.0" />
     <!-- Windows'ta mikrofon kaydı (macOS'ta AudioToolbox kullanılır) -->
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+    <!-- Çevrimdışı konuşma tanıma (whisper.cpp); Runtime paketi macOS arm64 dahil yerel kütüphaneleri içerir -->
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
   </ItemGroup>
 
 </Project>
