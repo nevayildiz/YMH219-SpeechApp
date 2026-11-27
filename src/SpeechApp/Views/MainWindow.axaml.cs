@@ -324,6 +324,8 @@ public partial class MainWindow : Window
         // Progress<T>, oluşturulduğu UI iş parçacığına geri bildirim yapar.
         var progress = new Progress<long>(bytes =>
         {
+            // Bildirimler kuyruktan gecikmeli gelebilir; indirme bittiyse "Model hazır" yazısının üzerine yazılmasın.
+            if (_downloadCts is null) return;
             DownloadProgress.Value = Math.Min(100, bytes * 100.0 / expectedBytes);
             ModelStatusText.Text = $"İndiriliyor: {bytes / 1048576.0:0} / ~{model.ApproxSizeMb} MB";
         });
