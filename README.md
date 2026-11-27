@@ -93,7 +93,21 @@ Rider / Visual Studio ile `YMH219-SpeechApp.sln` açılıp **SpeechApp** projesi
 
 ## Ekran Görüntüleri
 
-<!-- ekran görüntüleri eklenecek -->
+**Metin okunuyor** — Türkçe ses (Yelda) seçili, sağ üstte yeşil "Aktif işlem" göstergesi.
+
+![Metin okuma](docs/screenshots/metin-okuma.png)
+
+**Model indiriliyor** — ilerleme çubuğu, iptal düğmesi; indirme sırasında model/dil seçimi ve kayıt kilitlenir.
+
+![Model indirme](docs/screenshots/model-indirme.png)
+
+**Konuşma tanıma sonucu** — mikrofondan alınan konuşma metne çevrildi; altında zaman damgalı ve süreli tanıma geçmişi.
+
+![Tanıma sonucu](docs/screenshots/tanima-sonucu.png)
+
+**Hata bildirimi** — model indirilmeden kayıt başlatılmak istendiğinde uygulama kapanmadan kullanıcıyı yönlendirir.
+
+![Hata mesajı](docs/screenshots/hata-model-yok.png)
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
