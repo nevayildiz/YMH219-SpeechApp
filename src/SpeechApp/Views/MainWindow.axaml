@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SpeechApp.Views.MainWindow"
+        Title="YMH219 Speech App"
+        Width="1080" Height="680" MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top" Text="Konuşma ↔ Metin" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock DockPanel.Dock="Bottom" HorizontalAlignment="Center" FontSize="11" Foreground="#999"
+                   Text="Neva Yıldız · 250541034 · YMH 219" />
+        <Grid ColumnDefinitions="*,16,*" Margin="0,12" />
+    </DockPanel>
+</Window>
