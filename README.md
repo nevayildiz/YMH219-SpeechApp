@@ -105,9 +105,10 @@ Rider / Visual Studio ile `YMH219-SpeechApp.sln` açılıp **SpeechApp** projesi
 
 ![Tanıma sonucu](docs/screenshots/tanima-sonucu.png)
 
-**Hata bildirimi** — model indirilmeden kayıt başlatılmak istendiğinde uygulama kapanmadan kullanıcıyı yönlendirir.
+**Hata bildirimi** — geçersiz bir işlemde (ör. boş metni kaydetmek, model indirilmeden kayıt başlatmak, mikrofon izni
+olmaması) uygulama kapanmadan pencerenin altında anlaşılır bir mesaj gösterir.
 
-![Hata mesajı](docs/screenshots/hata-model-yok.png)
+![Hata mesajı](docs/screenshots/hata-mesaji.png)
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
